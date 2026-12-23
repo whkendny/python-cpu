@@ -75,13 +75,29 @@ python-cpu/
 │   ├── 04.similarity_threshold.py         # 相似度门槛拦住幻觉
 │   └── 05.stale_data_contamination.py    # 旧规定没删导致检索污染
 │
-└── day09/                          # 工具调用（Tool Use）
-    ├── 01.no_tool_hallucination.py       # 没有工具瞎猜（全错）
-    ├── 02.tool_use_react_loop.py        # ReAct 循环 8 轮答对
-    ├── 03.observe_vs_ignore.py          # 看结果 vs 不看结果
-    ├── 04.tool_stuck_loop.py            # 工具卡死反复重试
-    ├── 05.stuck_cost_tracking.py         # 卡死成本追踪（prompt 涨 20 倍）
-    └── README.md                       # 本章实验弧线总结
+├── day09/                          # 工具调用（Tool Use）
+│   ├── 01.no_tool_hallucination.py       # 没有工具瞎猜（全错）
+│   ├── 02.tool_use_react_loop.py        # ReAct 循环 8 轮答对
+│   ├── 03.observe_vs_ignore.py          # 看结果 vs 不看结果
+│   ├── 04.tool_stuck_loop.py             # 工具卡死反复重试
+│   ├── 05.stuck_cost_tracking.py         # 卡死成本追踪（prompt 涨 20 倍）
+│   └── README.md                        # 本章实验弧线总结
+│
+├── day10/                          # 工具调用协议（Tool Protocol）
+│   ├── 01.tool_glue_square_complexity.py # 没有统一协议：N*M 段对接代码
+│   ├── 02.unified_tool_protocol.py       # 统一协议：降到 N+M
+│   ├── 03.tool_description_matching.py   # 工具说明烂：8 题全 None
+│   ├── 04.good_description_contrast.py   # 工具说明好：8/8 全对
+│   ├── 05.tool_collision_order_bias.py  # 工具撞脸：顺序偏见 vs 写清分工
+│   └── README.md                        # 本章实验弧线总结
+│
+└── day11/                          # 工具 vs 做法（Skill）
+    ├── 01.tool_without_skill.py          # 只有工具没规矩：1/5 原始日志
+    ├── 02.skill_without_tool.py          # 只有做法空架子 1/5；工具+skill 5/5
+    ├── 03.context_budget_overflow.py    # skill 多了塞不下窗口：紧预算 5/10
+    ├── 04.on_demand_loading.py          # 按需加载：10/10 又省
+    ├── 05.vague_index_fails.py          # 目录简介含糊：1/10
+    └── README.md                        # 本章实验弧线总结
 ```
 
 ## 各章节主题
@@ -97,6 +113,8 @@ python-cpu/
 | **day07** | prompt 和微调哪个好？ | 过了 900 次调用的交叉点，微调既好又便宜 |
 | **day08** | 怎么让 LLM 查资料？ | RAG：先检索再阅读，但有歧义/污染/幻觉要处理 |
 | **day09** | LLM 怎么用工具？ | ReAct 循环：想→做→看，但要处理卡死和不看结果 |
+| **day10** | 工具多了怎么对接？ | 统一协议把 N×M 降到 N+M；工具说明写得好不好决定选得准不准 |
+| **day11** | 工具和做法什么关系？ | 工具拿数据、做法定格式；skill 太多靠按需装载（目录+正文分层） |
 
 ## 运行
 
@@ -202,6 +220,30 @@ temperature=0 → 永远选最高概率的词；temperature=1 → 按概率采�
 | 04/05 | 工具卡死 | 反复重试，没答案 ❌ | 12 次跑满 | 3697 字 |
 
 详见 [day09/README.md](day09/README.md)。
+
+### day10：工具调用协议（Tool Protocol）
+
+| 实验 | 做法 | 结果 |
+|------|------|------|
+| 01 | 没有统一协议，各写各的对接 | 3x2 = 6 段（N×M 平方复杂度） |
+| 02 | 统一标准消息 + 服务端分发 | 降到 N+M；20x50 时 70 vs 1000 |
+| 03 | 工具说明烂（"处理数据"） | 8 题全 None |
+| 04 | 工具说明好（说清+举例） | 8/8 全对 |
+| 05 | 工具撞脸（汇率 vs 换算） | 顺序偏见选错；写清分工才分得开 |
+
+详见 [day10/README.md](day10/README.md)。
+
+### day11：工具 vs 做法（Skill）
+
+| 实验 | 做法 | 结果 |
+|------|------|------|
+| 01 | 只有工具没规矩 | 有数据没格式 → 1/5 |
+| 02 | 只有做法空架子 / 工具+做法 | 1/5 → 5/5 |
+| 03 | skill 多了塞不下窗口 | 紧预算 5/10，宽预算 10/10 但翻倍贵 |
+| 04 | 按需加载（目录+正文分层） | 10/10 又省三分之二 |
+| 05 | 目录简介含糊 | 1/10（索引烂照样挑错） |
+
+详见 [day11/README.md](day11/README.md)。
 
 ## 通用测试约定
 
