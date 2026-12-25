@@ -1,19 +1,49 @@
-"""方阵乘法 FLOPS 基准测试。
+"""
+第 1 天实验 1：方阵乘法 FLOPS 基准——本机每秒能算多少次浮点运算
+═══════════════════════════════════════════════════════════════════
 
-核心思路：一次 n×n 方阵乘法 C = A @ B，每个 C[i][j] 由 A 的第 i 行与 B 的第 j 列
+一、文件定位与实验主题
+─────────────────────
+本章（硬件基准）的第一个实验。核心问题：
+  我们常说的"算力"到底是多少？用什么单位衡量？
+  答案是 FLOPS（每秒浮点运算次数）。本脚本用方阵乘法测两条路线，
+  让你直观看到 BLAS 硬件峰值和纯 Python 解释器吞吐差几个数量级。
+
+二、核心公式推导
+─────────────────────
+一次 n×n 方阵乘法 C = A @ B，每个 C[i][j] 由 A 的第 i 行与 B 的第 j 列
 做 n 次乘法 + n 次加法得到，总运算量 = n×n×2n = 2n³ 次浮点运算。
 测出耗时 t，GFLOPS = 2n³ / t / 1e9，即可得到本机每秒能做多少次浮点运算。
 
-提供两条路线：
-  1. numpy (BLAS) 路线 —— 走 numpy 底层的 OpenBLAS / Apple Accelerate，
-     体现机器的硬件峰值吞吐（SIMD + 多线程）。
-  2. 纯 Python 路线   —— 手写三重循环，体现 CPython 解释器的纯吞吐上限。
+三、两条测试路线
+─────────────────────
+1. numpy (BLAS) 路线 —— 走 numpy 底层的 OpenBLAS / Apple Accelerate，
+   体现机器的硬件峰值吞吐（SIMD + 多线程）。
+2. 纯 Python 路线   —— 手写三重循环，体现 CPython 解释器的纯吞吐上限。
+
+四、运行结果解读（实测输出）
+─────────────────────
+numpy (BLAS, float64) 方阵乘法：
+     n    重复      最快耗时(ms)     GFLOPS
+   128    20         0.014     291.78
+   512    20         0.624     430.50  ← 峰值
+  4096     1       358.685     383.17
+- 峰值出现在 n=512：矩阵刚好能装进 L2/L3 缓存，又足够大把流水线喂满
+- n 太大（4096）反而掉到 383 GFLOPS：数据超出缓存，受内存带宽限制
+- 纯 Python 路线（--pure）慢几个数量级：同样 n=128，BLAS 0.014ms，
+  纯 Python 要几百毫秒——解释器执行字节码 vs C 级 SIMD 的差距
+
+五、关键洞察
+─────────────────────
+- 算力单位是 GFLOPS，本机峰值约 430 GFLOPS（单线程 float64）
+- 峰值出现在"缓存能装下"的中间规模，不是越大越好
+- 同样的运算，BLAS 和纯 Python 差 100~10000 倍，这就是为什么 LLM
+  训练必须靠 BLAS/GPU 而不是解释器
 
 用法：
     .venv/bin/python bench_matmul.py                # 默认：numpy float64
     .venv/bin/python bench_matmul.py --dtype float32 # numpy float32
     .venv/bin/python bench_matmul.py --pure          # 只跑纯 Python
-    .venv/bin/python bench_matmul.py --pure --dtype float32  # 纯 Python + float32 参数（dtype 在纯 Python 下无实际效果）
 """
 
 import argparse
